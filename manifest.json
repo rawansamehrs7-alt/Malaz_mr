@@ -1,0 +1,15 @@
+{
+  "name": "مَلاذ | رفيقك الرمضاني",
+  "short_name": "مَلاذ",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#0a0b1e",
+  "theme_color": "#fccb06",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/5217/5217822.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

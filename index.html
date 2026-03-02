@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+     <title>مَلاذ </title>
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="ramadan-bg"></div>
+    <div id="particles-js"></div>
+
+    <!-- شاشة تحديد الهوية -->
+    <div id="user-selector" class="overlay hidden">
+        <div class="glass selector-box">
+            <h3>أهلاً بيك في مَلاذ 🌙</h3>
+            <p>مين اللي بيستخدم التطبيق دلوقتِ؟</p>
+            <button onclick="identifyUser('rawan')">أنا روانه الجميله العسل السكره 😌👸</button>
+            <button onclick="identifyUser('hamoudy')" style="background: var(--teal); margin-top:10px;">أنا حمودتي 🤵</button>
+        </div>
+    </div>
+
+    <main class="app-container">
+        <!-- صفحة الرئيسية -->
+        <section id="home-page" class="app-page active">
+            <header class="main-header">
+                <h1 class="logo">مَلاذ 🌙</h1>
+                 <p id="main-greeting" class="hamoudy-greet">"منور يا حمودتي.. ربنا يجمعنا في الدنيا والآخره "</p>
+               </header>
+
+            <!-- لوحة العهد -->
+            <div class="card glass shared-board">
+                <h3> يلا نشجع بعض ياحمودتي❤️</h3>
+                <div class="couple-progress-flex">
+                    <div class="partner">
+                        <span class="p-name">روانه</span>
+                        <div class="p-bar"><div id="rawan-fill"></div></div>
+                        <small id="reema-stat">0 صفحة</small>
+                    </div>
+                    <div class="heart-center">❤️</div>
+                    <div class="partner">
+                        <span class="p-name">حمودتي</span>
+                        <div class="p-bar"><div id="hamoudy-fill"></div></div>
+                        <small id="hamoudy-stat">0 صفحة</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card glass">
+                 <h3>✨ مؤشر روحانياتك يا بطل</h3>
+                <div class="meter-container"><div id="spirit-fill"></div></div>
+                 <p id="spirit-status">ابدأ يومك بذكر الله عشان تشحن قلبك</p>
+            </div>
+            <!-- ركن كلمة النهاردة المشترك -->
+<div class="card glass sticky-note-card">
+    <h3>📝رسالة النهارده</h3>
+    <div id="sticky-note-text" class="note-text">"اكتب أول كلمة النهاردة.."</div>
+    <div class="input-group">
+        <input type="text" id="sticky-note-input" placeholder="اكتب هنا ...">
+        <button onclick="updateStickyNote()">إرسال ✨</button>
+    </div>
+</div>
+
+            <!-- خطة الختمة -->
+            <div class="card glass" id="goal-section">
+                <h3>📖 نوينا الختمة؟</h3>
+                <div id="goal-input-area">
+                    <p>ناوي نختم القرآن كام مرة سوا؟</p>
+                    <div class="input-group">
+                        <input type="number" id="goal-input" placeholder="مثلاً: 1">
+                        <button onclick="setKhatmaGoal()">تثبيت العهد ❤️</button>
+                    </div>
+                </div>
+                <div id="plan-details" class="plan-details hidden">
+                    <p id="khatma-summary"></p>
+                    <div id="khatma-split" class="split-info"></div>
+                    <div id="khatma-cheer" class="cheer-card"></div>
+                    <button onclick="resetGoal()" class="btn-small-link">تغيير الخطة 🔄</button>
+                </div>
+            </div>
+
+            <!-- سهم الخير -->
+            <div class="card glass">
+                <h3>🌟 سهم الخير</h3>
+                 <p id="charity-task">مهمة خير ليك وليا النهاردة..</p>
+                <button onclick="newCharity()" class="btn-outline">هات مهمة تانية 🔄</button>
+            </div>
+        </section>
+
+        <!-- الصلاة -->
+        <section id="prayer-page" class="app-page">
+            <h2 class="section-title">🕌 محراب الصلاة</h2>
+            <div id="times-list" class="times-grid glass">📍 جاري تحميل المواقيت...</div>
+            <div id="prayer-grid" class="prayer-grid"></div>
+            <div id="prayer-action" class="action-card hidden">
+                <h4 id="p-title"></h4>
+                <div class="action-box">
+                    <h5>💡 نصيحة ليك:</h5>
+                    <p id="p-advise"></p>
+                    <h5>🤲 دعواتي ليك:</h5>
+                    <p id="p-dua" class="egyptian-dua"></p>
+                </div>
+            </div>
+            <button onclick="resetPrayers()" class="reset-link">تصفير صلوات اليوم 🔄</button>
+        </section>
+
+        <!-- القرآن -->
+        <section id="quran-page" class="app-page">
+            <h2 class="section-title">📖 المصحف الشريف</h2>
+            <div class="card glass quran-logger">
+                <p>سجل اللي قريته دلوقتِ :</p>
+                <div class="input-group">
+                    <input type="number" id="add-pages-quran" placeholder="قريت كام صفحة؟">
+                    <button onclick="updatePages()">تسجيل ✅</button>
+                </div>
+                <div class="bar-bg"><div id="quran-personal-fill"></div></div>
+                <p id="save-hint">أنت  قرأت 0 صفحه </p>
+            </div>
+            <div class="quran-container"><iframe id="quran-frame" src=""></iframe></div>
+        </section>
+        
+
+        <!-- ذكر، نجوم، تحدي، طبطبة -->
+        <section id="dhikr-page" class="app-page">
+            <h2 class="section-title">📿 الذكر والسبحة</h2>
+            <div id="dhikr-container"></div>
+            <button onclick="resetDhikrs()" class="reset-link">تصفير السبحة 🔄</button>
+        </section>
+
+        <section id="stars-page" class="app-page">
+            <h2 class="section-title">✨ نجوم دعواتنا</h2>
+            <div class="card glass">
+                <p>اكتب دعوة لينا أو لنفسك وخليها نجمة بتلمع في سمانا:</p>
+                <textarea id="dua-input" placeholder="يا رب استجب لي في..."></textarea>
+                <button onclick="saveDuaStar()">أرسل دعائي للسماء 🚀</button>
+            </div>
+            <div id="stars-display" class="stars-container"></div>
+        </section>
+
+        <section id="challenge-page" class="app-page">
+            <h2 class="section-title">🏆 تحدي 30 يوم</h2>
+            <div id="challenge-list" class="challenge-grid"></div>
+        </section>
+
+        <section id="tabtaba-page" class="app-page">
+            <h2 class="section-title">❤️ ركن الحنية والطبطبة</h2>
+            <div class="tabtaba-area">
+                 <p class="hush">"لو تعبان أو مخنوق.. مَلاذك هنا دايماً موجود"</p>
+                  <button onclick="getDeepTabtaba()" class="btn-heart">محتاج كلمة تطمن قلبي ✨</button>
+                  <div id="tab-box" class="tab-card hidden">
+                    <p id="tab-m"></p>
+                    <hr>
+                    <p id="tab-d" class="egyptian-dua"></p>
+                </div>
+            </div>
+        </section>
+
+        <nav class="bottom-nav">
+            <button onclick="showPage('home-page')">🏠<span>الرئيسية</span></button>
+            <button onclick="showPage('prayer-page')">🕌<span>الصلاة</span></button>
+            <button onclick="showPage('quran-page')">📖<span>القرآن</span></button>
+            <button onclick="showPage('dhikr-page')">📿<span>الذكر</span></button>
+            <button onclick="showPage('stars-page')">✨<span>دعواتي</span></button>
+            <button onclick="showPage('challenge-page')">🏆<span>تحدي</span></button>
+            <button onclick="showPage('tabtaba-page')">❤️<span>طبطبة</span></button>
+        </nav>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
